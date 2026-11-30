@@ -6,6 +6,7 @@
 /.content/
 # pages fetched from source repositories (see sources.json)
 /content/docs/*/
+/lastmod.json
 
 # build
 /out/

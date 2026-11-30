@@ -8,7 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { contentDir, readSources } from './sources.mjs';
+import { pageUrl } from './prepare-content.mjs';
+import { contentDir, readSources, root } from './sources.mjs';
 
 const local = new Map();
 const args = process.argv.slice(2);
@@ -25,6 +26,8 @@ for (const id of local.keys()) {
 }
 
 const revisions = {};
+// Page URL to the date of the last commit that changed it. The sitemap reads it.
+const lastmod = {};
 for (const source of sources) {
   const target = path.join(contentDir, source.id);
   rmSync(target, { recursive: true, force: true });
@@ -45,7 +48,7 @@ for (const source of sources) {
       git('init', '--quiet');
       git('remote', 'add', 'origin', url);
       git('sparse-checkout', 'set', '--no-cone', `/${source.path}/`);
-      git('fetch', '--quiet', '--depth=1', '--filter=blob:none', 'origin', source.ref);
+      git('fetch', '--quiet', '--filter=blob:none', 'origin', source.ref);
       git('checkout', '--quiet', 'FETCH_HEAD');
       const folder = path.join(checkout, source.path);
       if (!existsSync(folder))
@@ -53,6 +56,22 @@ for (const source of sources) {
           `${source.id}: ${source.path}/ does not exist in ${source.repository}@${source.ref}`,
         );
       cpSync(folder, target, { recursive: true });
+      // --no-renames: rename detection would download every old file.
+      const log = git(
+        '-c',
+        'core.quotePath=false',
+        'log',
+        '--no-renames',
+        '--format=@%cs',
+        '--name-only',
+        '--',
+        source.path,
+      );
+      let date;
+      for (const line of log.split('\n')) {
+        if (line.startsWith('@')) date = line.slice(1);
+        else if (line) lastmod[pageUrl(source.id + line.slice(source.path.length))] ??= date;
+      }
       revisions[source.id] = { ...source, revision: git('rev-parse', 'HEAD') };
     } finally {
       rmSync(checkout, { recursive: true, force: true });
@@ -73,3 +92,4 @@ for (const source of sources) {
   );
   console.log(`${source.id}: ${source.repository}@${revisions[source.id].revision}`);
 }
+writeFileSync(path.join(root, 'lastmod.json'), JSON.stringify(lastmod));
