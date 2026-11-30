@@ -1,0 +1,6 @@
+# Pages that moved to the openpyxl section in 0.5.0. Search results still list the old URLs.
+/docs/python/guide/* /docs/python/openpyxl/guide/:splat 301
+/docs/python/compatibility /docs/python/openpyxl/compatibility 301
+/docs/python/migration /docs/python/openpyxl/migration 301
+/docs/python/support /docs/python/openpyxl/support 301
+/docs/python/quick-start /docs/python/openpyxl/quick-start 301
