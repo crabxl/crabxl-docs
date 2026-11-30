@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 const key = '0f22bf511135ef0f98bf21bf6ab82e7c';
 const hosts = ['crabxl.com', 'docs.crabxl.com'];
 
-/** URLs in a sitemap that changed on or after \`since\` (YYYY-MM-DD). Without it, all URLs. */
+/** URLs in a sitemap that changed on or after `since` (YYYY-MM-DD). Without it, all URLs. */
 export function sitemapUrls(xml, since) {
   return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)]
     .map(([, entry]) => ({
