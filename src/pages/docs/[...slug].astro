@@ -3,7 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import Layout from '@/layouts/Layout.astro';
 import { Docs } from '@/components/docs';
 import { source } from '@/lib/source';
-import { getPageImageUrl } from '@/lib/shared';
+import { getPageImageUrl, siteUrl } from '@/lib/shared';
 import { getEditUrl } from '@/lib/sources';
 
 export const prerender = true;
@@ -19,13 +19,35 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { page } = Astro.props;
 const { body: Content, toc } = await page.data.load();
+// The section makes titles such as "Styles" unique. Section index pages name themselves.
+const [language, section, ...rest] = page.slugs;
+let label: string | undefined;
+if (section === 'openpyxl' && rest.length > 0) label = 'openpyxl interface';
+else if (section && section !== 'openpyxl') label = language === 'rust' ? 'Rust' : 'Python';
+const title = label ? `${page.data.title} (${label})` : page.data.title;
+
+const crumbs = page.slugs
+  .map((_, i) => source.getPage(page.slugs.slice(0, i + 1)))
+  .filter((item) => item !== undefined)
+  .map((item) => ({ name: item.data.title, url: item.url }));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Documentation', url: '/docs' }, ...crumbs].map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.name,
+    item: new URL(item.url, siteUrl).href,
+  })),
+};
 const pageTree = await source.serializePageTree(source.getPageTree());
 ---
 
 <Layout
-  title={page.data.title}
+  title={title}
   description={page.data.description}
   image={getPageImageUrl(page).url}
+  jsonLd={jsonLd}
 >
   <Docs
     client:load

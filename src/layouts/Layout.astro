@@ -8,11 +8,14 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
+  jsonLd?: object;
 }
 
-const { title, description = 'XLSX library for Python and Rust.', image, noindex } = Astro.props;
+const { title, description = 'XLSX library for Python and Rust.', image, noindex, jsonLd } = Astro.props;
 const fullTitle = title ? `${title} | ${appName}` : appName;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// build.format 'file' adds .html to the path. Cloudflare Pages serves the URL without it.
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+const canonical = new URL(path, Astro.site);
 ---
 
 <html lang="en" transition:animate="none">
@@ -24,9 +27,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+        />
+      )
+    }
     <ClientRouter />
   </head>
   <body class="flex min-h-screen flex-col">
