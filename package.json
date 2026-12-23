@@ -15,23 +15,23 @@
     "types:check": "pnpm run prepare:content && astro sync && vp check"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.7",
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fumadocs/astro": "0.3.1",
-    "astro": "^7.4.14",
-    "fumadocs-core": "16.19.9",
+    "@astrojs/react": "^7.1.10",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fumadocs/astro": "0.5.0",
+    "astro": "^7.5.2",
+    "fumadocs-core": "17.0.1",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
-    "takumi-js": "^2.20.0"
+    "takumi-js": "^2.23.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/mdx": "^2.0.14",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
